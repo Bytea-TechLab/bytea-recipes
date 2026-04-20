@@ -1,29 +1,36 @@
 {
   "expo": {
-    "name": "ByteaRecipes",
+    "name": "Bytea Recipes",
     "slug": "ByteaRecipes",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/iconepp.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark", 
     "newArchEnabled": true,
     "splash": {
       "image": "./assets/iconepp.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#000000"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.bytealab.recipes"
     },
     "android": {
+      "package": "com.bytealab.recipes",
       "adaptiveIcon": {
         "foregroundImage": "./assets/iconepp.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#000000"
       },
       "edgeToEdgeEnabled": true
     },
     "web": {
       "favicon": "./assets/iconepp.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "31e00a46-6b96-4d14-87e2-5d8cdae144c9"
+      }
     }
   }
 }
