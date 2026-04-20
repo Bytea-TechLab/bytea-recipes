@@ -11,6 +11,7 @@ import ReceitaScreen from './src/screens/Receita';
 import ModoPreparoScreen from './src/screens/ModoPreparo';
 import CriarReceitaScreen from './src/screens/CriarReceita';
 import ConfiguracoesScreen from './src/screens/Configuracoes';
+import CreditosScreen from './src/screens/Creditos'; // <-- VERIFIQUE SE O CAMINHO E NOME ESTÃO IGUAIS AO ARQUIVO
 
 const Stack = createStackNavigator();
 
@@ -46,7 +47,6 @@ function NavigationStack() {
                     }),
                   },
                   {
-                    // Efeito de Vidro Líquido: Escala sutil se animação avançada ativa
                     scale: isAdvancedAnimActive ? current.progress.interpolate({
                       inputRange: [0, 1],
                       outputRange: [0.92, 1],
@@ -67,6 +67,7 @@ function NavigationStack() {
         <Stack.Screen name="ModoPreparo" component={ModoPreparoScreen} />
         <Stack.Screen name="CriarReceita" component={CriarReceitaScreen} />
         <Stack.Screen name="Configuracoes" component={ConfiguracoesScreen} />
+        <Stack.Screen name="Creditos" component={CreditosScreen} />
       </Stack.Navigator>
     </View>
   );
