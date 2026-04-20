@@ -1,93 +1,110 @@
 import React from 'react';
 import { 
   StyleSheet, Text, View, Switch, TouchableOpacity, 
-  Platform, StatusBar as RNStatusBar 
+  Platform, StatusBar as RNStatusBar, ScrollView, Alert 
 } from 'react-native';
 import { useTheme } from '../utils/ThemeContext';
-import { ChevronLeft, Palette, Zap, Check, Info, Sparkles } from 'lucide-react-native';
-import * as Haptics from 'expo-haptics';
+import { 
+  ChevronLeft, Moon, Sun, Monitor, 
+  Database, Trash2, ShieldCheck 
+} from 'lucide-react-native';
 
 const ConfiguracoesScreen = ({ navigation }) => {
-  const { 
-    isGlassActive, setIsGlassActive, 
-    currentTheme, setCurrentTheme, 
-    theme, 
-    advancedAnimations, setAdvancedAnimations 
-  } = useTheme();
+  // Puxando tudo do nosso Contexto
+  const { isGlassActive, setIsGlassActive, currentTheme, setCurrentTheme, theme } = useTheme();
+
+  const handleLimparDados = () => {
+    Alert.alert(
+      "Limpar Receitas",
+      "Isso apagará todas as suas receitas autorais. Confirmar?",
+      [
+        { text: "Cancelar", style: "cancel" },
+        { text: "Apagar Tudo", style: "destructive", onPress: () => console.log("Dados limpos") }
+      ]
+    );
+  };
+
+  const SettingRow = ({ icon: Icon, title, sub, children }) => (
+    <View style={styles.settingRow}>
+      <View style={styles.settingInfo}>
+        <View style={[styles.iconBox, { backgroundColor: isGlassActive ? 'rgba(10,132,255,0.1)' : '#2C2C2E' }]}>
+          <Icon color={theme.accent} size={20} />
+        </View>
+        <View>
+          <Text style={[styles.settingTitle, { color: theme.text }]}>{title}</Text>
+          <Text style={styles.settingSub}>{sub}</Text>
+        </View>
+      </View>
+      {children}
+    </View>
+  );
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
       <View style={styles.header}>
         <TouchableOpacity 
-          onPress={() => navigation.goBack()}
-          hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
-          style={styles.backBtn}
+          onPress={() => navigation.goBack()} 
+          style={[styles.backBtn, { backgroundColor: isGlassActive ? 'rgba(255,255,255,0.05)' : '#1C1C1E' }]}
         >
           <ChevronLeft color="#FFF" size={28} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Ajustes</Text>
-        <View style={{ width: 44 }} /> 
+        <Text style={[styles.headerTitle, { color: theme.text }]}>Preferências</Text>
+        <View style={{ width: 44 }} />
       </View>
 
-      <View style={styles.content}>
-        <Text style={styles.sectionLabel}>EXPERIÊNCIA VISUAL</Text>
-        
-        <View style={styles.row}>
-          <View style={styles.rowLeft}>
-            <Zap color="#0A84FF" size={20} />
-            <Text style={styles.rowText}>Efeito Liquid Glass</Text>
-          </View>
-          <Switch 
-            value={isGlassActive} 
-            onValueChange={(v) => { Haptics.selectionAsync(); setIsGlassActive(v); }}
-            trackColor={{ false: '#3A3A3C', true: '#32D74B' }}
-          />
+      <ScrollView contentContainerStyle={styles.scroll}>
+        <Text style={styles.sectionTitle}>Interface</Text>
+        <View style={[styles.group, isGlassActive ? styles.glassBorder : styles.solidBorder]}>
+          <SettingRow icon={Monitor} title="Liquid Glass" sub="Efeito de desfoque profundo">
+            <Switch 
+              value={isGlassActive} 
+              onValueChange={setIsGlassActive} 
+              trackColor={{ false: '#3A3A3C', true: '#32D74B' }}
+              thumbColor="#FFF"
+            />
+          </SettingRow>
         </View>
 
-        <View style={[styles.row, { marginTop: 12 }]}>
-          <View style={styles.rowLeft}>
-            <Sparkles color="#BF5AF2" size={20} />
-            <Text style={styles.rowText}>Animações Fluídas</Text>
-          </View>
-          <Switch 
-            value={advancedAnimations} 
-            onValueChange={(v) => { 
-              Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); 
-              setAdvancedAnimations(v); 
-            }}
-            trackColor={{ false: '#3A3A3C', true: '#BF5AF2' }}
-          />
+        <Text style={styles.sectionTitle}>Tema Visual</Text>
+        <View style={styles.themeGrid}>
+          {[
+            { id: 'dark', label: 'Dark', icon: Moon },
+            { id: 'midnight', label: 'Midnight', icon: Sun }
+          ].map(t => (
+            <TouchableOpacity 
+              key={t.id} 
+              style={[
+                styles.themeCard, 
+                isGlassActive ? styles.glassBorder : styles.solidBorder,
+                currentTheme === t.id && { borderColor: theme.accent, backgroundColor: `${theme.accent}15` }
+              ]}
+              onPress={() => setCurrentTheme(t.id)}
+            >
+              <t.icon color={currentTheme === t.id ? theme.accent : '#48484A'} size={24} />
+              <Text style={[styles.themeLabel, currentTheme === t.id && { color: '#FFF' }]}>{t.label}</Text>
+              {currentTheme === t.id && <View style={[styles.checkDot, { backgroundColor: '#32D74B' }]} />}
+            </TouchableOpacity>
+          ))}
         </View>
 
-        <Text style={[styles.sectionLabel, { marginTop: 35 }]}>TEMA DO APP</Text>
-        {['dark', 'midnight'].map((t) => (
-          <TouchableOpacity 
-            key={t} 
-            style={[styles.themeOption, currentTheme === t && styles.activeTheme]} 
-            onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); setCurrentTheme(t); }}
-          >
-            <View style={styles.rowLeft}>
-              <Palette color={currentTheme === t ? "#FFF" : "#8E8E93"} size={20} />
-              <Text style={[styles.rowText, currentTheme === t && { color: '#FFF' }]}>
-                {t === 'dark' ? 'Dark Classic' : 'Midnight Blue'}
-              </Text>
+        <Text style={styles.sectionTitle}>Dados</Text>
+        <View style={[styles.group, isGlassActive ? styles.glassBorder : styles.solidBorder]}>
+          <SettingRow icon={Database} title="Armazenamento Local" sub="Sincronizado com Bytea Storage">
+            <Text style={styles.statusOk}>Ativo</Text>
+          </SettingRow>
+          
+          <View style={styles.sep} />
+          
+          <TouchableOpacity style={styles.settingRow} onPress={handleLimparDados}>
+            <View style={styles.settingInfo}>
+              <View style={[styles.iconBox, { backgroundColor: 'rgba(255,69,58,0.1)' }]}>
+                <Trash2 color="#FF453A" size={20} />
+              </View>
+              <Text style={[styles.settingTitle, { color: '#FF453A' }]}>Limpar todas as receitas</Text>
             </View>
-            {currentTheme === t && <Check color="#32D74B" size={20} />}
           </TouchableOpacity>
-        ))}
-
-        <Text style={[styles.sectionLabel, { marginTop: 35 }]}>SOBRE</Text>
-        <TouchableOpacity 
-          style={styles.row} 
-          onPress={() => { Haptics.selectionAsync(); navigation.navigate('Creditos'); }}
-        >
-          <View style={styles.rowLeft}>
-            <Info color="#8E8E93" size={20} />
-            <Text style={styles.rowText}>Créditos e Software</Text>
-          </View>
-          <ChevronLeft color="#48484A" size={20} style={{ transform: [{ rotate: '180deg' }] }} />
-        </TouchableOpacity>
-      </View>
+        </View>
+      </ScrollView>
     </View>
   );
 };
@@ -99,18 +116,39 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between', 
     alignItems: 'center', 
     paddingHorizontal: 20, 
-    paddingTop: Platform.OS === 'ios' ? 55 : RNStatusBar.currentHeight + 25, 
+    paddingTop: Platform.OS === 'android' ? RNStatusBar.currentHeight + 20 : 60, 
     paddingBottom: 20 
   },
-  backBtn: { width: 44, height: 44, backgroundColor: '#1C1C1E', borderRadius: 12, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: '#38383A' },
-  headerTitle: { color: '#FFF', fontSize: 20, fontWeight: '800' },
-  content: { paddingHorizontal: 20 },
-  sectionLabel: { color: '#8E8E93', fontSize: 11, fontWeight: '900', marginBottom: 15, letterSpacing: 1.5 },
-  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#1C1C1E', padding: 18, borderRadius: 16, borderWidth: 1, borderColor: '#38383A' },
-  themeOption: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#1C1C1E', padding: 18, borderRadius: 16, marginBottom: 12, borderWidth: 1, borderColor: '#38383A' },
-  activeTheme: { borderColor: '#0A84FF' },
-  rowLeft: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  rowText: { color: '#E5E5EA', fontSize: 16, fontWeight: '600' },
+  headerTitle: { fontSize: 22, fontWeight: '800' },
+  backBtn: { width: 44, height: 44, borderRadius: 16, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
+  scroll: { padding: 20 },
+  sectionTitle: { color: 'rgba(255,255,255,0.3)', fontSize: 11, fontWeight: '900', letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: 15, marginLeft: 10 },
+  
+  group: { backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: 24, padding: 16, marginBottom: 30 },
+  glassBorder: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
+  solidBorder: { borderWidth: 1, borderColor: '#2C2C2E', backgroundColor: '#1C1C1E' },
+  
+  settingRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 8 },
+  settingInfo: { flexDirection: 'row', alignItems: 'center', gap: 15 },
+  iconBox: { width: 40, height: 40, borderRadius: 12, justifyContent: 'center', alignItems: 'center' },
+  settingTitle: { fontSize: 16, fontWeight: '600' },
+  settingSub: { color: 'rgba(255,255,255,0.4)', fontSize: 12 },
+  statusOk: { color: '#32D74B', fontWeight: '800', fontSize: 12 },
+  sep: { height: 1, backgroundColor: 'rgba(255,255,255,0.06)', marginVertical: 12 },
+  
+  themeGrid: { flexDirection: 'row', gap: 15, marginBottom: 30 },
+  themeCard: { 
+    flex: 1, 
+    backgroundColor: 'rgba(255,255,255,0.04)', 
+    padding: 20, 
+    borderRadius: 24, 
+    alignItems: 'center', 
+    gap: 10, 
+    borderWidth: 1, 
+    position: 'relative' 
+  },
+  themeLabel: { color: '#48484A', fontSize: 14, fontWeight: '700' },
+  checkDot: { position: 'absolute', top: 12, right: 12, width: 8, height: 8, borderRadius: 4 }
 });
 
 export default ConfiguracoesScreen;

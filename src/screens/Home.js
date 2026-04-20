@@ -1,18 +1,16 @@
 import React, { useState, useCallback } from 'react';
 import { 
   StyleSheet, Text, View, FlatList, TouchableOpacity, 
-  ActivityIndicator, Platform, StatusBar as RNStatusBar 
+  Platform, StatusBar as RNStatusBar, ActivityIndicator 
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import { Plus, ChevronRight, Settings } from 'lucide-react-native';
-import { MotiView } from 'moti';
-import * as Haptics from 'expo-haptics';
+import { Plus, ChevronRight, Settings, Clock, ChefHat } from 'lucide-react-native';
 import { useTheme } from '../utils/ThemeContext';
 import { receitasMock } from '../data/receitasMock';
 import { getReceitas } from '../storage/receitasStorage';
 
 const HomeScreen = ({ navigation }) => {
-  const { advancedAnimations, theme } = useTheme();
+  const { isGlassActive, theme } = useTheme();
   const [receitasUsuario, setReceitasUsuario] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -29,87 +27,101 @@ const HomeScreen = ({ navigation }) => {
 
   const todasAsReceitas = [...receitasMock, ...receitasUsuario];
 
-  const renderReceitaCard = ({ item, index }) => (
-    <MotiView
-      from={{ opacity: 0, scale: 0.5, translateY: 50 }}
-      animate={{ opacity: 1, scale: 1, translateY: 0 }}
-      transition={{
-        type: 'spring',
-        damping: advancedAnimations ? 8 : 15, // Menor damping = mais elástico/líquido
-        stiffness: advancedAnimations ? 70 : 120,
-        delay: index * 100,
-      }}
-    >
+  const renderReceitaCard = ({ item }) => {
+    // Lógica de vidro vs sólido
+    const dynamicCardStyle = {
+      backgroundColor: isGlassActive ? theme.card : (theme.background === '#000000' ? '#1C1C1E' : '#121B2D'),
+      borderColor: isGlassActive ? theme.border : 'rgba(255,255,255,0.05)',
+    };
+
+    return (
       <TouchableOpacity 
-        style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}
-        onPress={() => {
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-          navigation.navigate('Receita', { receita: item });
-        }}
-        activeOpacity={0.7}
+        style={[styles.card, dynamicCardStyle]}
+        onPress={() => navigation.navigate('Receita', { receita: item })}
+        activeOpacity={0.6}
       >
         <View style={styles.cardContent}>
-          <Text style={styles.recipeTitle}>{item.nome}</Text>
-          <View style={styles.rowInfo}>
-            <Text style={styles.recipeDetails}>
-              {item.ingredientes.length} ing. • {item.passos.length} passos
-            </Text>
-            {item.criadoPorUsuario && <Text style={styles.userBadge}> • SUA</Text>}
+          <View style={styles.cardHeader}>
+              <Text style={[styles.recipeTitle, { color: theme.text }]}>{item.nome}</Text>
+              {item.criadoPorUsuario && (
+                  <View style={styles.userBadge}>
+                      <Text style={styles.userBadgeText}>AUTORAL</Text>
+                  </View>
+              )}
+          </View>
+
+          <View style={styles.cardFooter}>
+            <View style={styles.infoTag}>
+              <Clock color="rgba(255,255,255,0.4)" size={14} />
+              <Text style={styles.infoText}>{item.passos.length * 5} min</Text>
+            </View>
+            <View style={styles.infoTag}>
+              <ChefHat color="rgba(255,255,255,0.4)" size={14} />
+              <Text style={styles.infoText}>{item.ingredientes.length} itens</Text>
+            </View>
           </View>
         </View>
-        <ChevronRight color="#48484A" size={20} />
-        <View style={[styles.indicator, { backgroundColor: item.criadoPorUsuario ? '#32D74B' : '#0A84FF' }]} />
+        
+        <View style={styles.arrowCircle}>
+          <ChevronRight color="#FFF" size={18} strokeWidth={3} />
+        </View>
+
+        <View style={[styles.glowLine, { backgroundColor: item.criadoPorUsuario ? '#32D74B' : theme.accent }]} />
       </TouchableOpacity>
-    </MotiView>
-  );
+    );
+  };
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
-      <View style={styles.header}>
-        <View>
-          <Text style={styles.greeting}>BYTEA RECIPES</Text>
-          <Text style={styles.title}>Minhas Receitas</Text>
+      <View style={styles.topBar}>
+        <View style={styles.brandContainer}>
+          <Text style={styles.brandName}>BYTEA</Text>
+          <Text style={[styles.brandSub, { color: theme.accent }]}>RECIPES</Text>
         </View>
-        <View style={styles.headerIcons}>
-          <TouchableOpacity style={styles.iconButton} onPress={() => navigation.navigate('Configuracoes')}>
-            <Settings color="#FFF" size={22} />
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.addButton} onPress={() => navigation.navigate('CriarReceita')}>
-            <Plus color="#FFFFFF" size={24} />
-          </TouchableOpacity>
+        
+        <View style={[styles.actionHub, { backgroundColor: isGlassActive ? 'rgba(255,255,255,0.05)' : '#1C1C1E' }]}>
+            <TouchableOpacity style={styles.hubBtn} onPress={() => navigation.navigate('Configuracoes')}>
+                <Settings color="#FFF" size={20} />
+            </TouchableOpacity>
+            <TouchableOpacity style={[styles.hubBtn, { backgroundColor: theme.accent }]} onPress={() => navigation.navigate('CriarReceita')}>
+                <Plus color="#FFF" size={24} strokeWidth={3} />
+            </TouchableOpacity>
         </View>
       </View>
 
-      {loading ? (
-        <ActivityIndicator color="#0A84FF" style={{ marginTop: 50 }} />
-      ) : (
-        <FlatList
-          data={todasAsReceitas}
-          keyExtractor={(item) => item.id}
-          renderItem={renderReceitaCard}
-          contentContainerStyle={styles.listContainer}
-        />
-      )}
+      <FlatList
+        data={todasAsReceitas}
+        keyExtractor={(item) => item.id}
+        renderItem={renderReceitaCard}
+        contentContainerStyle={styles.listContainer}
+        showsVerticalScrollIndicator={false}
+        ListHeaderComponent={<Text style={styles.sectionTitle}>Suas Coleções</Text>}
+      />
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, paddingTop: Platform.OS === 'android' ? RNStatusBar.currentHeight + 10 : 55 },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', paddingHorizontal: 20, paddingBottom: 25 },
-  greeting: { color: '#8E8E93', fontSize: 11, fontWeight: '900', letterSpacing: 1.5 },
-  title: { fontSize: 32, fontWeight: '800', color: '#FFFFFF', letterSpacing: -1 },
-  headerIcons: { flexDirection: 'row', gap: 12, alignItems: 'center' },
-  iconButton: { backgroundColor: '#1C1C1E', width: 44, height: 44, borderRadius: 14, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: '#38383A' },
-  addButton: { backgroundColor: '#0A84FF', width: 44, height: 44, borderRadius: 14, justifyContent: 'center', alignItems: 'center' },
-  listContainer: { paddingHorizontal: 20, paddingBottom: 50 },
-  card: { borderRadius: 20, padding: 20, marginBottom: 16, flexDirection: 'row', alignItems: 'center', borderWidth: 1 },
+  container: { flex: 1, paddingTop: Platform.OS === 'android' ? RNStatusBar.currentHeight + 10 : 50 },
+  topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 24, marginBottom: 30 },
+  brandContainer: { alignItems: 'flex-start' },
+  brandName: { color: '#FFF', fontSize: 24, fontWeight: '900', letterSpacing: -1 },
+  brandSub: { fontSize: 10, fontWeight: '800', letterSpacing: 3, marginTop: -4 },
+  actionHub: { flexDirection: 'row', padding: 6, borderRadius: 20, gap: 8, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
+  hubBtn: { width: 42, height: 42, borderRadius: 16, justifyContent: 'center', alignItems: 'center' },
+  sectionTitle: { color: 'rgba(255,255,255,0.3)', fontSize: 11, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 1.5, marginHorizontal: 24, marginBottom: 20 },
+  listContainer: { paddingBottom: 40 },
+  card: { marginHorizontal: 20, borderRadius: 30, padding: 24, marginBottom: 16, flexDirection: 'row', alignItems: 'center', borderWidth: 1, overflow: 'hidden' },
   cardContent: { flex: 1 },
-  rowInfo: { flexDirection: 'row', alignItems: 'center' },
-  recipeTitle: { fontSize: 20, fontWeight: '700', color: '#FFFFFF', marginBottom: 6 },
-  recipeDetails: { fontSize: 13, color: '#8E8E93', fontWeight: '600' },
-  userBadge: { color: '#32D74B', fontSize: 13, fontWeight: '800' },
-  indicator: { position: 'absolute', left: 0, top: '30%', height: '40%', width: 4, borderTopRightRadius: 4, borderBottomRightRadius: 4 },
+  cardHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 },
+  recipeTitle: { fontSize: 22, fontWeight: '700', letterSpacing: -0.5 },
+  userBadge: { backgroundColor: 'rgba(50, 215, 75, 0.12)', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6 },
+  userBadgeText: { color: '#32D74B', fontSize: 9, fontWeight: '900' },
+  cardFooter: { flexDirection: 'row', gap: 15 },
+  infoTag: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  infoText: { color: 'rgba(255,255,255,0.4)', fontSize: 13, fontWeight: '600' },
+  arrowCircle: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.05)', justifyContent: 'center', alignItems: 'center' },
+  glowLine: { position: 'absolute', left: 0, top: '20%', bottom: '20%', width: 3, borderRadius: 3 }
 });
 
 export default HomeScreen;

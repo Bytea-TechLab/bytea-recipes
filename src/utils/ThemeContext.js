@@ -4,32 +4,33 @@ const ThemeContext = createContext();
 
 export const ThemeProvider = ({ children }) => {
   const [isGlassActive, setIsGlassActive] = useState(true);
-  const [advancedAnimations, setAdvancedAnimations] = useState(true);
   const [currentTheme, setCurrentTheme] = useState('dark');
 
+  // Definição dos perfis de cor do Bytea Tech Lab
   const themes = {
     dark: {
       background: '#000000',
-      card: '#1C1C1E',
-      primary: '#0A84FF',
-      border: '#38383A',
+      card: 'rgba(255,255,255,0.04)',
       text: '#FFFFFF',
+      accent: '#0A84FF', // Azul vibrante
+      border: 'rgba(255,255,255,0.08)'
     },
     midnight: {
-      background: '#050505',
-      card: '#121214',
-      primary: '#5E5CE6',
-      border: '#2C2C2E',
+      background: '#050A15', // Azul marinho profundo estilo iOS
+      card: 'rgba(10, 132, 255, 0.06)',
       text: '#F2F2F7',
+      accent: '#5E5CE6', // Roxo azulado elegante
+      border: 'rgba(10, 132, 255, 0.12)'
     }
   };
 
   return (
     <ThemeContext.Provider value={{ 
-      isGlassActive, setIsGlassActive,
-      advancedAnimations, setAdvancedAnimations,
-      theme: themes[currentTheme],
-      currentTheme, setCurrentTheme 
+      isGlassActive, 
+      setIsGlassActive, 
+      theme: themes[currentTheme], 
+      currentTheme, 
+      setCurrentTheme 
     }}>
       {children}
     </ThemeContext.Provider>
