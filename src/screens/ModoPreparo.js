@@ -115,7 +115,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 20,
     // AJUSTE CRÍTICO: Empurra tudo para baixo do relógio
-    paddingTop: Platform.OS === "ios" ? 60 : RNStatusBar.currentHeight + 30,
+    paddingTop: Platform.OS === "ios" ? 60 : RNStatusBar.currentHeight + 20,
     paddingBottom: 20,
     gap: 15,
   },

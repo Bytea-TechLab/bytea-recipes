@@ -1,13 +1,12 @@
-import React, { createContext, useState, useContext, useEffect } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import React, { createContext, useState, useContext } from 'react';
 
 const ThemeContext = createContext();
 
 export const ThemeProvider = ({ children }) => {
   const [isGlassActive, setIsGlassActive] = useState(true);
-  const [currentTheme, setCurrentTheme] = useState('dark'); // 'dark', 'midnight', 'slate'
+  const [advancedAnimations, setAdvancedAnimations] = useState(true);
+  const [currentTheme, setCurrentTheme] = useState('dark');
 
-  // Temas expandíveis
   const themes = {
     dark: {
       background: '#000000',
@@ -27,11 +26,10 @@ export const ThemeProvider = ({ children }) => {
 
   return (
     <ThemeContext.Provider value={{ 
-      isGlassActive, 
-      setIsGlassActive, 
+      isGlassActive, setIsGlassActive,
+      advancedAnimations, setAdvancedAnimations,
       theme: themes[currentTheme],
-      currentTheme,
-      setCurrentTheme 
+      currentTheme, setCurrentTheme 
     }}>
       {children}
     </ThemeContext.Provider>
