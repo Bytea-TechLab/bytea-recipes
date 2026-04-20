@@ -1,20 +1,46 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import React from "react";
+import { NavigationContainer } from "@react-navigation/native";
+import { createStackNavigator } from "@react-navigation/stack";
+import { StatusBar } from "expo-status-bar";
 
-export default function App() {
+// Contexto de Tema
+import { ThemeProvider, useTheme } from "./src/utils/ThemeContext";
+
+// Telas
+import HomeScreen from "./src/screens/Home";
+import ReceitaScreen from "./src/screens/Receita";
+import ModoPreparoScreen from "./src/screens/ModoPreparo";
+import CriarReceitaScreen from "./src/screens/CriarReceita";
+import ConfiguracoesScreen from "./src/screens/Configuracoes";
+
+const Stack = createStackNavigator();
+
+function NavigationStack() {
+  const { theme } = useTheme();
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <Stack.Navigator
+      screenOptions={{
+        headerShown: false, // Usaremos headers customizados para melhor controle do Liquid Glass
+        cardStyle: { backgroundColor: theme.background },
+      }}
+    >
+      <Stack.Screen name="Home" component={HomeScreen} />
+      <Stack.Screen name="Receita" component={ReceitaScreen} />
+      <Stack.Screen name="ModoPreparo" component={ModoPreparoScreen} />
+      <Stack.Screen name="CriarReceita" component={CriarReceitaScreen} />
+      <Stack.Screen name="Configuracoes" component={ConfiguracoesScreen} />
+    </Stack.Navigator>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+export default function App() {
+  return (
+    <ThemeProvider>
+      <NavigationContainer>
+        <StatusBar style="light" />
+        <NavigationStack />
+      </NavigationContainer>
+    </ThemeProvider>
+  );
+}
