@@ -1,11 +1,10 @@
 import React, { useState, useCallback } from 'react';
 import { 
   StyleSheet, Text, View, FlatList, TouchableOpacity, 
-  SafeAreaView, ActivityIndicator 
+  SafeAreaView, ActivityIndicator, Platform, StatusBar as RNStatusBar 
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Plus, ChevronRight, Settings } from 'lucide-react-native';
-import { BlurView } from 'expo-blur';
 import * as Haptics from 'expo-haptics';
 import { receitasMock } from '../data/receitasMock';
 import { getReceitas } from '../storage/receitasStorage';
@@ -41,73 +40,90 @@ const HomeScreen = ({ navigation }) => {
       <View style={styles.cardContent}>
         <Text style={styles.recipeTitle}>{item.nome}</Text>
         <Text style={styles.recipeDetails}>
-          {item.ingredientes.length} ingredientes • {item.passos.length} passos
+          {item.ingredientes.length} ing. • {item.passos.length} passos
           {item.criadoPorUsuario && <Text style={styles.userBadge}>  • SUA</Text>}
         </Text>
       </View>
-      <ChevronRight color="#8E8E93" size={20} />
-      {/* Indicador lateral sutil */}
+      <ChevronRight color="#48484A" size={20} />
       <View style={[styles.indicator, { backgroundColor: item.criadoPorUsuario ? '#32D74B' : '#0A84FF' }]} />
     </TouchableOpacity>
   );
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <View>
-          <Text style={styles.greeting}>Bem-vindo ao</Text>
-          <Text style={styles.title}>Bytea Recipes</Text>
+    <View style={styles.container}>
+      <SafeAreaView style={{ flex: 1 }}>
+        <View style={styles.header}>
+          <View>
+            <Text style={styles.greeting}>BYTEA RECIPES</Text>
+            <Text style={styles.title}>Minhas Receitas</Text>
+          </View>
+          <View style={styles.headerIcons}>
+            <TouchableOpacity 
+              style={styles.iconButton} 
+              onPress={() => {
+                Haptics.selectionAsync();
+                navigation.navigate('Configuracoes');
+              }}
+            >
+              <Settings color="#FFF" size={22} />
+            </TouchableOpacity>
+            <TouchableOpacity 
+              style={styles.addButton}
+              onPress={() => {
+                Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                navigation.navigate('CriarReceita');
+              }}
+            >
+              <Plus color="#FFFFFF" size={24} />
+            </TouchableOpacity>
+          </View>
         </View>
-        <View style={styles.headerIcons}>
-          <TouchableOpacity 
-            style={styles.iconButton} 
-            onPress={() => {
-              Haptics.selectionAsync();
-              navigation.navigate('Configuracoes'); // Vamos criar esta tela
-            }}
-          >
-            <Settings color="#FFF" size={22} />
-          </TouchableOpacity>
-          <TouchableOpacity 
-            style={styles.addButton}
-            onPress={() => {
-              Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-              navigation.navigate('CriarReceita');
-            }}
-          >
-            <Plus color="#FFFFFF" size={24} />
-          </TouchableOpacity>
-        </View>
-      </View>
 
-      <FlatList
-        data={todasAsReceitas}
-        keyExtractor={(item) => item.id}
-        renderItem={renderReceitaCard}
-        contentContainerStyle={styles.listContainer}
-        ListEmptyComponent={
-          <Text style={styles.emptyText}>Nenhuma receita encontrada.</Text>
-        }
-      />
-    </SafeAreaView>
+        {loading ? (
+          <ActivityIndicator color="#0A84FF" style={{ marginTop: 50 }} />
+        ) : (
+          <FlatList
+            data={todasAsReceitas}
+            keyExtractor={(item) => item.id}
+            renderItem={renderReceitaCard}
+            contentContainerStyle={styles.listContainer}
+            ListEmptyComponent={
+              <Text style={styles.emptyText}>Nenhuma receita encontrada.</Text>
+            }
+          />
+        )}
+      </SafeAreaView>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#000000' },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', padding: 20, paddingTop: 10 },
-  greeting: { color: '#8E8E93', fontSize: 14, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 1 },
-  title: { fontSize: 32, fontWeight: '800', color: '#FFFFFF', letterSpacing: -1 },
-  headerIcons: { flexDirection: 'row', gap: 15, alignItems: 'center' },
-  iconButton: { backgroundColor: '#1C1C1E', width: 44, height: 44, borderRadius: 22, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: '#38383A' },
-  addButton: { backgroundColor: '#0A84FF', width: 44, height: 44, borderRadius: 22, justifyContent: 'center', alignItems: 'center' },
-  listContainer: { paddingHorizontal: 20, paddingBottom: 20, paddingTop: 10 },
-  card: { backgroundColor: '#1C1C1E', borderRadius: 16, padding: 20, marginBottom: 15, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: '#38383A', overflow: 'hidden' },
-  indicator: { position: 'absolute', left: 0, top: '50%', height: 30, width: 4, borderTopRightRadius: 4, borderBottomRightRadius: 4, transform: [{ translateY: -15 }] },
+  container: { 
+    flex: 1, 
+    backgroundColor: '#000000',
+    paddingTop: Platform.OS === 'android' ? RNStatusBar.currentHeight : 0 
+  },
+  header: { 
+    flexDirection: 'row', 
+    justifyContent: 'space-between', 
+    alignItems: 'flex-end', 
+    paddingHorizontal: 20, 
+    paddingBottom: 20,
+    paddingTop: 10 
+  },
+  greeting: { color: '#8E8E93', fontSize: 11, fontWeight: '800', letterSpacing: 1.5 },
+  title: { fontSize: 32, fontWeight: '800', color: '#FFFFFF', letterSpacing: -0.5 },
+  headerIcons: { flexDirection: 'row', gap: 12, alignItems: 'center' },
+  iconButton: { backgroundColor: '#1C1C1E', width: 44, height: 44, borderRadius: 12, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: '#38383A' },
+  addButton: { backgroundColor: '#0A84FF', width: 44, height: 44, borderRadius: 12, justifyContent: 'center', alignItems: 'center' },
+  listContainer: { paddingHorizontal: 20, paddingBottom: 40 },
+  card: { backgroundColor: '#1C1C1E', borderRadius: 16, padding: 20, marginBottom: 12, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: '#38383A' },
+  indicator: { position: 'absolute', left: 0, top: '25%', height: '50%', width: 4, borderTopRightRadius: 4, borderBottomRightRadius: 4 },
   cardContent: { flex: 1 },
-  recipeTitle: { fontSize: 19, fontWeight: '700', color: '#FFFFFF', marginBottom: 6 },
-  recipeDetails: { fontSize: 13, color: '#8E8E93', fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5 },
+  recipeTitle: { fontSize: 19, fontWeight: '700', color: '#FFFFFF', marginBottom: 4 },
+  recipeDetails: { fontSize: 13, color: '#8E8E93', fontWeight: '600' },
   userBadge: { color: '#32D74B' },
+  emptyText: { color: '#8E8E93', textAlign: 'center', marginTop: 50 },
 });
 
 export default HomeScreen;
