@@ -70,7 +70,7 @@ const CreditosScreen = ({ navigation }) => {
           <View style={styles.linksRow}>
             <TouchableOpacity 
               style={[styles.socialBtn, { borderColor: safeTheme.accent }]} 
-              onPress={() => Linking.openURL('https://github.com/mateusfelipe')}
+              onPress={() => Linking.openURL('https://github.com/Bytea-TechLab')}
             >
               <Text style={{ color: safeTheme.accent, fontSize: 18, fontWeight: 'bold' }}>{'{ }'}</Text>
               <Text style={[styles.socialText, { color: safeTheme.accent }]}>Github</Text>
