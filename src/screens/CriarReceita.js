@@ -1,17 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  StyleSheet, Text, View, ScrollView, TextInput, 
-  TouchableOpacity, Platform, StatusBar as RNStatusBar, 
-  KeyboardAvoidingView, Alert 
+  StyleSheet, Text, View, ScrollView, TouchableOpacity, 
+  Platform, StatusBar as RNStatusBar, KeyboardAvoidingView, Alert 
 } from 'react-native';
-import { Plus, Trash2, Save, X, Utensils, ListOrdered, Type } from 'lucide-react-native';
+import { Plus, Trash2, X, Utensils, ListOrdered, Type } from 'lucide-react-native';
 import { useTheme } from '../utils/ThemeContext';
 import { saveReceita, updateReceita } from '../storage/receitasStorage';
+import { ByteaInput } from '../components/ByteaInput';
+import { ByteaButton } from '../components/ByteaButton';
 
 const CriarReceitaScreen = ({ route, navigation }) => {
   const { theme, isGlassActive } = useTheme();
   const receitaParaEditar = route.params?.receitaParaEditar;
-
+  
   const [nome, setNome] = useState('');
   const [ingredientes, setIngredientes] = useState([{ nome: '', quantidade: '', unidade: '' }]);
   const [passos, setPassos] = useState(['']);
@@ -26,9 +27,11 @@ const CriarReceitaScreen = ({ route, navigation }) => {
 
   const handleSalvar = async () => {
     if (!nome.trim()) {
-      Alert.alert("Quase lá!", "Sua receita precisa de um nome.");
+      // BTL: Comunicação objetiva e humanizada, sem culpar o usuário[cite: 5]
+      Alert.alert("Atenção", "Sua receita precisa de um nome antes de ser salva.");
       return;
     }
+
     const dados = {
       id: receitaParaEditar ? receitaParaEditar.id : Date.now().toString(),
       nome: nome.trim(),
@@ -42,110 +45,84 @@ const CriarReceitaScreen = ({ route, navigation }) => {
 
   const SectionHeader = ({ icon: Icon, title }) => (
     <View style={styles.sectionHeader}>
-      <View style={styles.sectionTitleRow}>
-        <Icon color={theme.accent} size={18} />
-        <Text style={styles.label}>{title}</Text>
-      </View>
+      <Icon color={theme.accent} size={18} />
+      <Text style={styles.label}>{title}</Text>
     </View>
   );
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
-      <KeyboardAvoidingView 
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'} 
-        style={{ flex: 1 }}
-      >
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
+        
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={[styles.headerBtn, isGlassActive && { backgroundColor: theme.card }]}>
+          <TouchableOpacity onPress={() => navigation.goBack()} style={[styles.headerBtn, { backgroundColor: isGlassActive ? theme.card : theme.surface }]}>
             <X color="#FFF" size={26} />
           </TouchableOpacity>
           <Text style={[styles.headerTitle, { color: theme.text }]}>
             {receitaParaEditar ? "Editar Receita" : "Nova Receita"}
           </Text>
-          <TouchableOpacity onPress={handleSalvar} style={[styles.headerBtn, { backgroundColor: theme.accent }]}>
-            <Save color="#FFF" size={24} />
-          </TouchableOpacity>
+          <View style={{ width: 44 }} /> 
         </View>
 
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           
           <SectionHeader icon={Type} title="IDENTIFICAÇÃO" />
-          <TextInput 
-            style={[styles.inputLarge, { backgroundColor: isGlassActive ? theme.card : '#1C1C1E', borderColor: theme.border, color: theme.text }]} 
-            placeholder="Nome da sua obra-prima..." 
-            placeholderTextColor="rgba(255,255,255,0.2)"
+          <ByteaInput 
+            placeholder="Nome da sua obra-prima..."
             value={nome}
             onChangeText={setNome}
           />
 
           <SectionHeader icon={Utensils} title="INGREDIENTES" />
-          <View style={[styles.group, { backgroundColor: isGlassActive ? theme.card : '#1C1C1E', borderColor: theme.border }]}>
+          <View style={[styles.group, { backgroundColor: isGlassActive ? theme.card : theme.surface, borderColor: theme.border }]}>
             {ingredientes.map((item, index) => (
               <View key={index} style={styles.row}>
-                <TextInput 
-                  style={[styles.inputMinimal, { flex: 3 }]} 
-                  placeholder="Item" 
-                  placeholderTextColor="rgba(255,255,255,0.2)"
-                  value={item.nome} 
-                  onChangeText={(v) => {
-                    const n = [...ingredientes]; n[index].nome = v; setIngredientes(n);
-                  }} 
-                />
-                <TextInput 
-                  style={[styles.inputMinimal, { flex: 1, textAlign: 'center' }]} 
-                  placeholder="Qtd" 
-                  keyboardType="numeric"
-                  placeholderTextColor="rgba(255,255,255,0.2)"
-                  value={item.quantidade.toString()} 
-                  onChangeText={(v) => {
-                    const n = [...ingredientes]; n[index].quantidade = v; setIngredientes(n);
-                  }} 
-                />
-                <TouchableOpacity onPress={() => setIngredientes(ingredientes.filter((_, i) => i !== index))}>
-                  <Trash2 color="#FF453A" size={18} />
+                <View style={{ flex: 1 }}>
+                  <ByteaInput 
+                    placeholder="Ingrediente (ex: Farinha)"
+                    value={item.nome}
+                    onChangeText={(v) => {
+                      const n = [...ingredientes]; n[index].nome = v; setIngredientes(n);
+                    }}
+                  />
+                </View>
+                <TouchableOpacity style={styles.deleteIcon} onPress={() => setIngredientes(ingredientes.filter((_, i) => i !== index))}>
+                  <Trash2 color={theme.colors.error} size={20} />
                 </TouchableOpacity>
               </View>
             ))}
-            <TouchableOpacity 
-              style={[styles.addItemBtn, { marginTop: 10 }]} 
-              onPress={() => setIngredientes([...ingredientes, { nome: '', quantidade: '', unidade: '' }])}
-            >
-              <Plus color={theme.accent} size={18} />
-              <Text style={[styles.addItemText, { color: theme.accent }]}>Adicionar Ingrediente</Text>
-            </TouchableOpacity>
+            {/* Componente oficial de botão com press scale e nomenclatura BTL[cite: 5, 6] */}
+            <ByteaButton title="Adicionar Ingrediente" icon={Plus} onPress={() => setIngredientes([...ingredientes, { nome: '', quantidade: '', unidade: '' }])} variant="secondary" />
           </View>
 
           <SectionHeader icon={ListOrdered} title="PASSO A PASSO" />
           {passos.map((passo, index) => (
-            <View key={index} style={[styles.stepGroup, { backgroundColor: isGlassActive ? theme.card : '#1C1C1E', borderColor: theme.border }]}>
+            <View key={index} style={[styles.stepGroup, { backgroundColor: isGlassActive ? theme.card : theme.surface, borderColor: theme.border }]}>
               <View style={styles.stepHeader}>
                 <View style={[styles.stepNumber, { backgroundColor: theme.accent }]}>
                   <Text style={styles.stepNumberText}>{index + 1}</Text>
                 </View>
                 <TouchableOpacity onPress={() => setPassos(passos.filter((_, i) => i !== index))}>
-                  <Trash2 color="#FF453A" size={18} />
+                  <Trash2 color={theme.colors.error} size={20} />
                 </TouchableOpacity>
               </View>
-              <TextInput 
-                style={[styles.inputArea, { color: theme.text }]} 
-                multiline 
+              <ByteaInput 
                 placeholder="Descreva este passo..."
-                placeholderTextColor="rgba(255,255,255,0.2)"
-                value={passo} 
+                value={passo}
                 onChangeText={(v) => {
                   const n = [...passos]; n[index] = v; setPassos(n);
-                }} 
+                }}
+                isMultiline={true}
               />
             </View>
           ))}
           
-          <TouchableOpacity 
-            style={[styles.addStepFull, { borderColor: theme.accent }]} 
-            onPress={() => setPassos([...passos, ''])}
-          >
-            <Plus color={theme.accent} size={22} />
-            <Text style={[styles.addStepFullText, { color: theme.accent }]}>Novo Passo</Text>
-          </TouchableOpacity>
+          <ByteaButton title="Adicionar Passo" icon={Plus} onPress={() => setPassos([...passos, ''])} variant="secondary" />
+
+          {/* CTA Principal de salvamento na base, seguindo hierarquia estrutural BSP[cite: 4] */}
+          <View style={{ marginTop: 40 }}>
+            <ByteaButton title="Salvar Receita" onPress={handleSalvar} variant="primary" />
+          </View>
 
         </ScrollView>
       </KeyboardAvoidingView>
@@ -156,50 +133,21 @@ const CriarReceitaScreen = ({ route, navigation }) => {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   header: { 
-    flexDirection: 'row', 
-    justifyContent: 'space-between', 
-    alignItems: 'center', 
-    paddingHorizontal: 20, 
-    paddingTop: Platform.OS === 'ios' ? 55 : RNStatusBar.currentHeight + 25, 
-    paddingBottom: 20 
+    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', 
+    paddingHorizontal: 24, paddingTop: Platform.OS === 'ios' ? 64 : RNStatusBar.currentHeight + 24, paddingBottom: 24 
   },
-  headerTitle: { fontSize: 18, fontWeight: '800', letterSpacing: -0.5 },
-  headerBtn: { 
-    width: 44, 
-    height: 44, 
-    borderRadius: 14, 
-    justifyContent: 'center', 
-    alignItems: 'center', 
-    borderWidth: 1, 
-    borderColor: 'rgba(255,255,255,0.1)' 
-  },
-  scroll: { paddingHorizontal: 24, paddingBottom: 50 },
-  sectionHeader: { marginTop: 25, marginBottom: 12 },
-  sectionTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  label: { color: 'rgba(255,255,255,0.4)', fontSize: 11, fontWeight: '900', letterSpacing: 1.5 },
-  inputLarge: { borderRadius: 18, padding: 20, fontSize: 18, fontWeight: '600', borderWidth: 1 },
-  group: { borderRadius: 24, padding: 16, borderWidth: 1 },
-  row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, gap: 12, borderBottomWidth: 0.5, borderBottomColor: 'rgba(255,255,255,0.05)' },
-  inputMinimal: { color: '#FFF', fontSize: 16, paddingVertical: 8 },
-  addItemBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10 },
-  addItemText: { fontWeight: '700', fontSize: 14 },
-  stepGroup: { borderRadius: 20, padding: 16, borderWidth: 1, marginBottom: 12 },
-  stepHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
-  stepNumber: { width: 24, height: 24, borderRadius: 8, justifyContent: 'center', alignItems: 'center' },
-  stepNumberText: { color: '#FFF', fontSize: 12, fontWeight: '900' },
-  inputArea: { fontSize: 16, lineHeight: 22, minHeight: 60, textAlignVertical: 'top' },
-  addStepFull: { 
-    flexDirection: 'row', 
-    alignItems: 'center', 
-    justifyContent: 'center', 
-    gap: 10, 
-    padding: 20, 
-    borderRadius: 20, 
-    borderStyle: 'dashed', 
-    borderWidth: 2, 
-    marginTop: 10 
-  },
-  addStepFullText: { fontWeight: '800', fontSize: 16 }
+  headerTitle: { fontSize: 18, fontWeight: '800' },
+  headerBtn: { width: 48, height: 48, borderRadius: 16, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
+  scroll: { paddingHorizontal: 24, paddingBottom: 64 }, // Espaçamento inferior estendido[cite: 4]
+  sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 32, marginBottom: 16 },
+  label: { color: 'rgba(255,255,255,0.4)', fontSize: 12, fontWeight: '900', letterSpacing: 1.5 },
+  group: { borderRadius: 24, padding: 24, borderWidth: 1, marginBottom: 16 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 8 },
+  deleteIcon: { padding: 8, justifyContent: 'center', alignItems: 'center', marginBottom: 16 },
+  stepGroup: { borderRadius: 24, padding: 24, borderWidth: 1, marginBottom: 16 },
+  stepHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
+  stepNumber: { width: 28, height: 28, borderRadius: 8, justifyContent: 'center', alignItems: 'center' },
+  stepNumberText: { color: '#FFF', fontSize: 13, fontWeight: '900' }
 });
 
 export default CriarReceitaScreen;

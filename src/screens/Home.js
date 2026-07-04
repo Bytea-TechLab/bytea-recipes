@@ -31,7 +31,7 @@ const HomeScreen = ({ navigation }) => {
   const renderReceitaCard = ({ item }) => {
     // Lógica de transparência baseada na configuração Liquid Glass
     const dynamicCardStyle = {
-      backgroundColor: isGlassActive ? theme.card : (theme.background === '#000000' ? '#1C1C1E' : '#121B2D'),
+      backgroundColor: isGlassActive ? theme.card : theme.surface,
       borderColor: isGlassActive ? theme.border : 'rgba(255,255,255,0.05)',
     };
 
@@ -42,33 +42,34 @@ const HomeScreen = ({ navigation }) => {
         activeOpacity={0.6}
       >
         <View style={styles.cardContent}>
-          <View style={styles.cardHeader}>
-              <Text style={[styles.recipeTitle, { color: theme.text }]}>{item.nome}</Text>
-              {item.criadoPorUsuario && (
-                  <View style={styles.userBadge}>
-                      <Text style={styles.userBadgeText}>AUTORAL</Text>
-                  </View>
-              )}
+          <View style={styles.titleRow}>
+            <Text style={[styles.recipeTitle, { color: theme.text }]} numberOfLines={2}>
+              {item.nome}
+            </Text>
+            {item.criadoPorUsuario && (
+              <View style={styles.userBadge}>
+                  <Text style={styles.userBadgeText}>AUTORAL</Text>
+              </View>
+            )}
           </View>
-
+          
           <View style={styles.cardFooter}>
             <View style={styles.infoTag}>
               <Clock color="rgba(255,255,255,0.4)" size={14} />
-              <Text style={styles.infoText}>{item.passos.length * 5} min</Text>
+              <Text style={styles.infoText}>{item.tempo || '30'} min</Text>
             </View>
             <View style={styles.infoTag}>
               <ChefHat color="rgba(255,255,255,0.4)" size={14} />
-              <Text style={styles.infoText}>{item.ingredientes.length} itens</Text>
+              <Text style={styles.infoText}>{item.ingredientes?.length || 0} itens</Text>
             </View>
           </View>
         </View>
         
         <View style={styles.arrowCircle}>
-          <ChevronRight color="#FFF" size={18} strokeWidth={3} />
+          <ChevronRight color="rgba(255,255,255,0.4)" size={16} strokeWidth={3} />
         </View>
-
-        {/* Linha lateral brilhante que segue a cor de acento do tema */}
-        <View style={[styles.glowLine, { backgroundColor: item.criadoPorUsuario ? '#32D74B' : theme.accent }]} />
+        {/* Linha lateral brilhante que segue a cor de sucesso ou acento */}
+        <View style={[styles.glowLine, { backgroundColor: item.criadoPorUsuario ? theme.colors.success : theme.accent }]} />
       </TouchableOpacity>
     );
   };
@@ -88,7 +89,7 @@ const HomeScreen = ({ navigation }) => {
         </TouchableOpacity>
         
         {/* HUB DE AÇÕES RÁPIDAS */}
-        <View style={[styles.actionHub, { backgroundColor: isGlassActive ? 'rgba(255,255,255,0.05)' : '#1C1C1E' }]}>
+        <View style={[styles.actionHub, { backgroundColor: isGlassActive ? 'rgba(255,255,255,0.05)' : theme.surface }]}>
             <TouchableOpacity 
               style={styles.hubBtn} 
               onPress={() => navigation.navigate('Configuracoes')}
@@ -105,7 +106,7 @@ const HomeScreen = ({ navigation }) => {
       </View>
 
       {loading ? (
-        <ActivityIndicator color={theme.accent} style={{ marginTop: 50 }} />
+        <ActivityIndicator color={theme.accent} style={{ marginTop: 56 }} />
       ) : (
         <FlatList
           data={todasAsReceitas}
@@ -116,6 +117,14 @@ const HomeScreen = ({ navigation }) => {
           ListHeaderComponent={
             <Text style={styles.sectionTitle}>Sua Coleção Particular</Text>
           }
+          // INTEGRAÇÃO DO EMPTY STATE CORPORATIVO
+          ListEmptyComponent={
+            <View style={styles.emptyState}>
+              <ChefHat color="rgba(255,255,255,0.2)" size={64} style={{ marginBottom: 16 }} />
+              <Text style={[styles.emptyTitle, { color: theme.text }]}>Sua cozinha está vazia</Text>
+              <Text style={styles.emptySub}>Você ainda não criou nenhuma receita. Quando criar a primeira, ela aparecerá aqui.</Text>
+            </View>
+          }
         />
       )}
     </View>
@@ -125,123 +134,43 @@ const HomeScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: { 
     flex: 1, 
-    paddingTop: Platform.OS === 'android' ? RNStatusBar.currentHeight + 10 : 50 
+    // Espaçamento respeitando as leis do BDL
+    paddingTop: Platform.OS === 'android' ? RNStatusBar.currentHeight + 16 : 56 
   },
   topBar: { 
-    flexDirection: 'row', 
-    justifyContent: 'space-between', 
-    alignItems: 'center', 
-    paddingHorizontal: 24, 
-    marginBottom: 30 
+    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', 
+    paddingHorizontal: 24, marginBottom: 32 
   },
-  brandContainer: { 
-    alignItems: 'flex-start',
-    paddingVertical: 4 
-  },
-  brandName: { 
-    color: '#FFF', 
-    fontSize: 26, 
-    fontWeight: '900', 
-    letterSpacing: -1 
-  },
-  brandSub: { 
-    fontSize: 10, 
-    fontWeight: '800', 
-    letterSpacing: 3, 
-    marginTop: -4 
-  },
-  actionHub: { 
-    flexDirection: 'row', 
-    padding: 6, 
-    borderRadius: 20, 
-    gap: 8, 
-    borderWidth: 1, 
-    borderColor: 'rgba(255,255,255,0.08)' 
-  },
-  hubBtn: { 
-    width: 42, 
-    height: 42, 
-    borderRadius: 16, 
-    justifyContent: 'center', 
-    alignItems: 'center' 
-  },
-  sectionTitle: { 
-    color: 'rgba(255,255,255,0.3)', 
-    fontSize: 11, 
-    fontWeight: '800', 
-    textTransform: 'uppercase', 
-    letterSpacing: 1.5, 
-    marginHorizontal: 24, 
-    marginBottom: 20 
-  },
-  listContainer: { 
-    paddingBottom: 40 
-  },
+  brandContainer: { alignItems: 'flex-start', paddingVertical: 4 },
+  brandName: { color: '#FFF', fontSize: 26, fontWeight: '900', letterSpacing: -1 },
+  brandSub: { fontSize: 10, fontWeight: '800', letterSpacing: 3, marginTop: -4 },
+  actionHub: { flexDirection: 'row', padding: 8, borderRadius: 24, gap: 8, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
+  hubBtn: { width: 40, height: 40, borderRadius: 16, justifyContent: 'center', alignItems: 'center' },
+  
+  sectionTitle: { color: 'rgba(255,255,255,0.4)', fontSize: 12, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 1.5, marginHorizontal: 24, marginBottom: 24 },
+  listContainer: { paddingBottom: 48 },
+  
   card: { 
-    marginHorizontal: 20, 
-    borderRadius: 30, 
-    padding: 24, 
-    marginBottom: 16, 
-    flexDirection: 'row', 
-    alignItems: 'center', 
-    borderWidth: 1, 
-    overflow: 'hidden' 
+    marginHorizontal: 24, borderRadius: 24, padding: 24, marginBottom: 16, 
+    flexDirection: 'row', alignItems: 'center', borderWidth: 1, overflow: 'hidden' 
   },
-  cardContent: { 
-    flex: 1 
-  },
-  cardHeader: { 
-    flexDirection: 'row', 
-    alignItems: 'center', 
-    gap: 10, 
-    marginBottom: 12 
-  },
-  recipeTitle: { 
-    fontSize: 22, 
-    fontWeight: '700', 
-    letterSpacing: -0.5 
-  },
-  userBadge: { 
-    backgroundColor: 'rgba(50, 215, 75, 0.12)', 
-    paddingHorizontal: 8, 
-    paddingVertical: 2, 
-    borderRadius: 6 
-  },
-  userBadgeText: { 
-    color: '#32D74B', 
-    fontSize: 9, 
-    fontWeight: '900' 
-  },
-  cardFooter: { 
-    flexDirection: 'row', 
-    gap: 15 
-  },
-  infoTag: { 
-    flexDirection: 'row', 
-    alignItems: 'center', 
-    gap: 6 
-  },
-  infoText: { 
-    color: 'rgba(255,255,255,0.4)', 
-    fontSize: 13, 
-    fontWeight: '600' 
-  },
-  arrowCircle: { 
-    width: 36, 
-    height: 36, 
-    borderRadius: 18, 
-    backgroundColor: 'rgba(255,255,255,0.05)', 
-    justifyContent: 'center', 
-    alignItems: 'center' 
-  },
-  glowLine: { 
-    position: 'absolute', 
-    left: 0, 
-    top: '20%', 
-    bottom: '20%', 
-    width: 3, 
-    borderRadius: 3 
-  }
+  cardContent: { flex: 1, paddingRight: 16 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 16 },
+  recipeTitle: { fontSize: 22, fontWeight: '700', letterSpacing: -0.5 },
+  
+  userBadge: { backgroundColor: 'rgba(50, 215, 75, 0.12)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 },
+  userBadgeText: { color: '#32D74B', fontSize: 10, fontWeight: '900', letterSpacing: 1 },
+  
+  cardFooter: { flexDirection: 'row', gap: 16 },
+  infoTag: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  infoText: { color: 'rgba(255,255,255,0.4)', fontSize: 14, fontWeight: '600' },
+  
+  arrowCircle: { width: 32, height: 32, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.05)', justifyContent: 'center', alignItems: 'center' },
+  glowLine: { position: 'absolute', left: 0, top: '20%', bottom: '20%', width: 4, borderRadius: 4 },
+
+  emptyState: { alignItems: 'center', justifyContent: 'center', paddingVertical: 64, paddingHorizontal: 32 },
+  emptyTitle: { fontSize: 20, fontWeight: '700', marginBottom: 8, textAlign: 'center' },
+  emptySub: { color: 'rgba(255,255,255,0.4)', fontSize: 15, textAlign: 'center', lineHeight: 24 }
 });
 
 export default HomeScreen;
