@@ -2,7 +2,7 @@
   "expo": {
     "name": "Bytea Recipes",
     "slug": "ByteaRecipes",
-    "version": "1.0.0",
+    "version": "2.5.0",
     "orientation": "portrait",
     "icon": "./assets/iconepp.png",
     "userInterfaceStyle": "dark", 
